@@ -76,7 +76,7 @@ first). Then wait for "next".
 Nothing runs. Show the talking points' Step 1 text exactly as written, from the line
 **Step 1 of 3: the data** to the line ending "building the Anomaly Detection Agent on the Archetype platform." (not
 the "Only if asked" notes below it), and add nothing before or after it: no time estimate and no platform vs
-Claude Code note (the text already says nothing runs), no chart. Then wait for "next".
+coding agent note (the text already says nothing runs), no chart. Then wait for "next".
 
 ## Step 2: Build (Archetype platform, about a minute)
 

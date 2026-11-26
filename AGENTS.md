@@ -8,7 +8,7 @@ Archetype's platform. [README.md](README.md) describes every stage.
 
 If you're asked to set up, try, demo or walk someone through this quickstart, follow
 [.claude/skills/tep-walkthrough/SKILL.md](.claude/skills/tep-walkthrough/SKILL.md). It is
-a Claude Code skill, but plain instructions and scripts any agent can follow: setup, then
+written as a skill, in plain instructions and scripts any coding agent can follow: setup, then
 an overview (Step 0), then three steps (data, build, run) with charts, pausing for the user between steps.
 
 - **Charts:** the scripts write SVG files to `walkthrough_out/`. Show them inline if you

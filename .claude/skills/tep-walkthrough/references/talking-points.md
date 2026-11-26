@@ -26,12 +26,12 @@ Step 2 and 95 min for Step 3's agent runs on the free trial.
 
 | Step | Where it runs | Free trial | Production |
 |---|---|---|---|
-| 0 · Setup | Claude Code (clone, LFS, venv) | 1-3 min | 1-3 min |
-| 1 · Data | Claude Code, locally | seconds | seconds |
+| 0 · Setup | The coding agent (clone, LFS, venv) | 1-3 min | 1-3 min |
+| 1 · Data | The coding agent, locally | seconds | seconds |
 | 2 · Build | Archetype platform: Optimizations API (Newton embeds the windows) | ~50 s (10 s upload, 40 s fit), plus any queue | not yet timed |
 | 3 · Promote, package, deploy | Archetype platform: Agent APIs | seconds | seconds |
 | 3 · 2 sessions | Archetype platform: one batch session per test run, both at once (Newton embeds the windows) | ~1 min (measured with bundles, before Agent Lifecycle 2.0) | not yet timed |
-| 3 · Charts | Claude Code: PCA and drawing | seconds | seconds |
+| 3 · Charts | The coding agent: PCA and drawing | seconds | seconds |
 
 Platform times vary with load. The free trial runs on CPU, allows 3 jobs per org at
 once and stops any job after 2 hours. On production, the repo's saved optimization is
@@ -39,7 +39,7 @@ only reachable for keys in the repo authors' org; everyone else gets a fresh one
 
 ## Who does what
 
-| Archetype platform (through its Agent APIs) | Newton (the world model) | Claude Code (this machine) |
+| Archetype platform (through its Agent APIs) | Newton (the world model) | The coding agent (this machine) |
 |---|---|---|
 | Stores the uploaded files and holds the project | Embeds every window with Omega 1.5, its pretrained sensor encoder (768 numbers per sensor per window) | Reads the repo's CSVs and manifest, and uploads the files |
 | Runs the optimization: fits the Anomaly Detection Agent (per-sensor features + Newton's embeddings, PCA, Local Outlier Factor) on normal runs only, and scores each setting on validation | | Cuts the two test runs out of `tep_test.csv` and removes their labels |
@@ -47,7 +47,7 @@ only reachable for keys in the repo authors' org; everyone else gets a fresh one
 
 The key point: Newton and the fitted Anomaly Detection Agent live on the Archetype
 platform and are reused by anything that calls its APIs (batch runs, the Evals API,
-serving one window per query). Claude Code orchestrates and explains; it doesn't do the
+serving one window per query). The coding agent orchestrates and explains; it doesn't do the
 modelling.
 
 ## Step 0: overview

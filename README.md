@@ -1,72 +1,47 @@
-# Anomaly Discovery on the Tennessee Eastman Process: quickstart
+# Anomaly Discovery Agent: Simple Walkthrough
 
-Build an **Anomaly Detection Agent** on Newton, Archetype AI's platform, that watches a
-simulated chemical plant and raises an alarm when it stops running normally. It learns
-from **normal operation only**: no fault is labelled, collected or shown to it before it
-is deployed.
+Build an **Anomaly Detection Agent** that watches a simulated chemical plant and raises
+an alarm when it stops running normally. It learns from **normal operation only**: it
+never needs examples of faults.
 
-Each 2.4-hour window of the plant's 33 sensors is embedded with Omega 1.5, Archetype's
-pretrained sensor model, fused with per-sensor statistics, and scored by a Local Outlier
-Factor (LOF) model: the further a window is from the normal windows it learned, the
-higher its anomaly score.
+Two names you'll see along the way:
 
-| stage | what happens | script | time (free trial) |
+- **Newton** is Archetype AI's world model. It reads raw sensor data and turns it into a
+  form physical agents can understand.
+- **The Archetype platform** is the service around Newton. Its Agent APIs store your
+  files, build the agent and run it.
+
+The three steps, after a one-time setup:
+
+| step | what happens | where it runs | time (free trial) |
 |---|---|---|---|
-| setup | Git LFS data, Python environment, API key | `./setup.sh` | 1-3 min |
-| 4 | **build:** fit on the normal runs, score 2 settings on validation (Optimizations API) | `fit/optimize.py` | ~1 min |
-| 5 | **promote** the best setting to a blueprint, **test** it once (Evals API) | `fit/test.py` | about 1 min |
-| 6 | **deliver:** run it as a batch agent over the delivery file | `fit/deliver.py` | about 1 min |
-| 7 | **score** the delivery against the held-back labels | `fit/score_delivery.py` | seconds |
+| [Setup](#setup) | Git LFS data, Python environment, API key | this machine | 1-3 min |
+| [1 · The data](#step-1-the-data) | what the plant's sensor data looks like, and what each data file is for | nothing runs | - |
+| [2 · Build](#step-2-build-the-anomaly-detection-agent) | the platform builds the agent: Newton reads the sensor data, the agent learns what "normal" looks like from it, and the platform picks the best settings | Archetype platform | about a minute |
+| [3 · Run](#step-3-run-it) | the agent checks two runs it has never seen, one normal and one with a fault; two charts show when it raised the alarm | Archetype platform, charts on this machine | about a minute |
 
-Stages 1-3 (downloading the dataset and building the role files) are already done: their
-output is in `data/roles/`.
+## Walk through it with a coding agent
 
-## Walk through it with Claude Code
-
-The repo carries a Claude Code skill, [`tep-walkthrough`](.claude/skills/tep-walkthrough/SKILL.md),
-that sets the repo up and walks a newcomer through it: an overview, the data, building
-the Anomaly Detection Agent (Stage 4), then running it on two test runs it has never
-seen, with charts. About 5 minutes in all. In the repo, ask Claude Code:
+The repo carries a walkthrough skill for coding agents,
+[`tep-walkthrough`](.claude/skills/tep-walkthrough/SKILL.md), and this README follows
+its order: setup, an overview, then the three steps. The agent sets the repo up, runs
+each step's script, shows the charts and explains them in plain language, pausing after
+each step. About 5 minutes in all. In the repo, ask your coding agent:
 
 ```text
-/tep-walkthrough
+Follow .claude/skills/tep-walkthrough/SKILL.md and walk me through this repo.
 ```
 
-From anywhere else, in Claude Code or another coding agent (it clones the repo first):
+If your agent loads skills from `.claude/skills/`, `/tep-walkthrough` does the same. From
+anywhere else (the agent clones the repo first):
 
 ```text
 Clone https://github.com/archetypeai/anomaly-discovery-agent-ft-onboarding.git into a new folder and follow .claude/skills/tep-walkthrough/SKILL.md.
 ```
 
-Other agents find it through [`AGENTS.md`](AGENTS.md). The key is never typed into the
+Agents also find it through [`AGENTS.md`](AGENTS.md). The key is never typed into the
 chat: set `ATAI_API_KEY` in your shell first, or run `./setup.sh` in a terminal when the
 walkthrough asks.
-
-## The data
-
-The Tennessee Eastman Process (Downs & Vogel, 1993), Rieth et al. (2017) release
-([public domain](#data-attribution)): a closed-loop simulation of a chemical plant, run
-many times, with 20 kinds of fault. This repo uses a small sample of it, so every stage
-runs in minutes: 33 sensors (22 measurements, 11 controller outputs), one reading every
-3 minutes, 17 runs.
-
-| role | file | runs | rows (normal / anomaly) | used in |
-|---|---|---|---|---|
-| training (library) | `tep_library.csv` | 5 normal runs, 24.8 h each | 2,480 / 0 | 4: every setting is fitted on it |
-| validation | `tep_validation.csv` | 2 normal runs, IDV 1, IDV 10; 24 h each | 1,280 / 640 | 4: picks the setting |
-| test | `tep_test.csv` | 2 normal runs, IDV 1, IDV 10; 24 h each | 1,280 / 640 | 5: scored once |
-| delivery | `tep_delivery.csv` | 2 normal runs, IDV 1, IDV 10; 24 h each | 1,280 / 640 | 6: run without labels; 7: scored |
-
-- **Faulty runs** are normal for 8 hours, then the fault starts. **IDV 1** (a step in
-  the feed mix) leaves the normal range within an hour and stays out: easy. **IDV 10**
-  (random feed-temperature variation) swings in and out of it: hard.
-- **Labels:** validation and test carry a `label` column (`anomaly` from hour 8 of a
-  faulty run, `normal` elsewhere). The delivery has none: its labels are held back in
-  `data/roles/labels/` until Stage 7.
-- **Each file joins its runs** with a one-day gap in the timestamps. Newton marks any
-  window across a gap invalid, so no window mixes two runs. No run is in two files.
-- **Values are z-scored** with the training runs' statistics, so 0 is a sensor's usual
-  level.
 
 ## Setup
 
@@ -86,40 +61,151 @@ accepts the key, so the same command works for both. Safe to rerun.
 the newest Python it finds and says so if there is none.
 
 Then run every script from the repo root with the environment active
-(`source .venv/bin/activate`). Each script saves its ids in `fit/out/` and resumes from
-them; to start again from scratch, move `fit/out/` and `eval_out/` aside.
+(`source .venv/bin/activate`). Each script saves its ids in `fit/out/` or
+`walkthrough_out/` and resumes from them; to start again from scratch, move `fit/out/`,
+`walkthrough_out/` and `eval_out/` aside.
 
 **On the free trial** (`try.archetypeai.app`) jobs run on CPU, 3 at a time, and stop
 after 2 hours. The scripts detect it from the endpoint and say when they change a
 default for it.
 
-## Stage 4: build (Optimize)
+## Step 1: The data
+
+**What it does:** introduces the data. Nothing runs yet.
+
+The data is a simulated chemical plant, the Tennessee Eastman Process (Downs & Vogel,
+1993) in the Rieth et al. (2017) release ([public domain](#data-attribution)): 33
+sensors (22 measurements, 11 controller outputs), one reading every 3 minutes. The
+original dataset (40 training runs, 20 kinds of fault, 48-hour runs) is cut down to a
+small sample (5 training runs, 2 faults, 24-hour runs) to make every step faster. Each
+file in `data/roles/` is one role:
+
+| file | role | what's in it |
+|---|---|---|
+| `tep_library.csv` | **Training:** the agent studies these runs to learn what normal looks like (Step 2). | 5 normal runs, 24.8 h each |
+| `tep_validation.csv` | **Choosing the settings:** the platform tries a few settings and keeps the one that best tells normal from faulty here (Step 2). | 2 normal runs + 2 faulty runs (IDV 1, IDV 10), 24 h each |
+| `tep_test.csv` | **Testing:** the agent checks runs it has never seen, to show it works on new data (Step 3). | 2 normal runs + 2 faulty runs (IDV 1, IDV 10), 24 h each |
+
+- The Anomaly Detection Agent learns from **normal runs only**. It never sees a fault
+  while learning.
+- Each faulty run is normal for 8 hours, then a fault starts: **IDV 1** (a step in the
+  feed mix; easy to spot) or **IDV 10** (random feed-temperature variation; hard to
+  spot).
+- No run appears in two files.
+
+More detail:
+
+- **Labels:** validation and test carry a `label` column (`anomaly` from hour 8 of a
+  faulty run, `normal` elsewhere).
+- **Each file joins its runs** with a one-day gap in the timestamps. The platform marks
+  any window across a gap invalid, so no window mixes two runs.
+- **Values are z-scored** with the training runs' statistics, so 0 is a sensor's usual
+  level.
+- **A fourth file,** `tep_delivery.csv` (2 normal runs, IDV 1, IDV 10), has no labels:
+  they are held back in `data/roles/labels/`. The walkthrough doesn't use it; see
+  [Going further](#going-further-test-deliver-score).
+
+## Step 2: Build the Anomaly Detection Agent
+
+**What it does:** the Archetype platform builds the Anomaly Detection Agent. Newton
+reads the sensor data in the training file; the agent learns what normal looks like from
+it; and the platform tries 2 settings on the validation file and keeps the one that best
+tells normal from faulty.
+
+**How long:** about 50 seconds on the free trial (a few seconds to upload, the rest on
+the platform). Longer if the platform is busy.
 
 ```sh
-python3 fit/optimize.py
+python3 .claude/skills/tep-walkthrough/scripts/step2_optimize.py
 ```
 
-1. **Upload** the training and validation files (cached in `fit/out/uploads.json`).
-2. **Optimize** on the `ad` blueprint: every training row is a `normal` example; the
-   validation file is scored on its `label` column, each window by its last row. Newton
-   embeds every window with Omega, fits the Anomaly Detection Agent on the training runs
-   and scores each setting on validation.
-3. **Search space:** window 48 (2.4 h), step 8 (a verdict every 24 min), L2, PCA 16,
-   threshold 1.215, features `std,range,slope,median`, with **k = 5** and **k = 10**
-   neighbours.
+- **On the Archetype platform (through its Agent APIs):** creates a project,
+  `AD TEP quickstart`, that holds everything the walkthrough makes; stores the 2 files,
+  fits the Anomaly Detection Agent on normal runs only, and scores each setting.
+- **Newton, the world model:** turns every 2.4-hour window into a fingerprint (an
+  embedding) with Omega, its pretrained sensor encoder. Those fingerprints are what the
+  agent learns from.
+- **On this machine:** uploads the 2 files, starts the job and reads back the results.
 
-**Expect** (free trial, 2026-11-07, 52 s):
+The script prints a link to the optimization in the console, then a summary of the
+winner: how many of its alarms were real faults (precision), how many fault windows it
+caught (recall), and macro-F1, the overall score out of 1.
+
+Under the hood, the script runs `fit/optimize.py --embeddings`, an optimization on the
+project's copy of the `ad` blueprint. Each window's fingerprint is Omega's embedding of
+every sensor plus 4 statistics per sensor (`std,range,slope,median`), compressed with
+PCA to 16 numbers and scored by a Local Outlier Factor model: the further a window is
+from the normal windows it learned, the higher its anomaly score. The settings are
+window 48 (2.4 h), step 8 (a verdict every 24 min), L2 and threshold 1.215; only the
+number of neighbours is searched, **k = 5** against **k = 10**.
+
+**Expect** from the optimization (free trial, 2026-11-07, 52 s):
 
 ```
 otr_…  completed {"n_neighbors": 10}  macro_f1 0.8839  foreground_macro_f1 0.8732  detection_recall 0.7750  detection_precision 1.0000
 otr_…  completed {"n_neighbors": 5}   macro_f1 0.8532  foreground_macro_f1 0.8310  detection_recall 0.7375  detection_precision 0.9516
 ```
 
-k = 10 wins. Most missed fault windows are IDV 10's. Try other settings with `--new` and
-`--window`, `--step`, `--k`, `--metric`, `--pca`, `--threshold LOW:HIGH`, `--features`,
-`--trials`. **Writes:** `fit/out/optimize_<id>.json`, `fit/out/optimize_state.json`.
+k = 10 wins. Most missed fault windows are IDV 10's. `--embeddings` pins Omega's
+embeddings in the output, which Step 3's map needs. To try other settings, run
+`fit/optimize.py` yourself with `--new` and `--window`, `--step`, `--k`, `--metric`,
+`--pca`, `--threshold LOW:HIGH`, `--features`, `--trials`.
+**Writes:** `walkthrough_out/step2.md`, `walkthrough_out/step2.json`,
+`fit/out/optimize_<id>.json`, `fit/out/optimize_state.json`.
 
-## Stage 5: promote, then test once
+## Step 3: Run it
+
+**What it does:** the Archetype platform runs the Anomaly Detection Agent from Step 2 on
+data it has never seen. Newton turns every 2.4-hour window into a fingerprint and the
+agent scores it: the higher the score, the less it looks like normal.
+
+**How long:** about 50 seconds on the free trial, for both runs together (measured
+2026-11-07, before the move to packages, deployments and sessions; not yet rerun).
+Longer if the platform is busy.
+
+```sh
+python3 .claude/skills/tep-walkthrough/scripts/step3_run.py
+python3 .claude/skills/tep-walkthrough/scripts/step3_charts.py
+```
+
+- **On the Archetype platform (through its Agent APIs):** saves Step 2's winning setting
+  as a reusable Anomaly Detection Agent in the project (a promoted blueprint), packages
+  and deploys it in batch, then runs it on 2 test runs it has never seen, both at once:
+  one normal and one with fault IDV 1, with their answers removed. They show whether it
+  catches the fault.
+- **Newton, the world model:** turns every window of both runs into a fingerprint, for
+  the agent to score.
+- **On this machine:** prepares those inputs, then draws two charts.
+
+The two charts:
+
+- **Map** (`walkthrough_out/step3_pca.svg`): each dot is one 2.4-hour window from either
+  run, blue where the agent said normal, red where it said anomaly. Its two axes are the
+  directions in which the two runs' windows differ most (PCA).
+- **Anomaly score** (`walkthrough_out/step3_score.svg`): the score over time for both
+  runs, against the threshold. Expect the faulty run's first sustained alarm (3 windows
+  in a row over the threshold) about 1-1.5 hours after the fault starts. A normal run
+  can cross the line now and then: that's a false alarm.
+
+`step3_run.py` prints console links for the deployment and its sessions, and blocks
+until both runs are downloaded. If it is interrupted, rerun it: it resumes from
+`walkthrough_out/step3/state.json`. `sampling-rate variance` warnings in a run's log are
+expected: the test file joins its runs with a one-day gap, and the platform marks any
+window across a gap invalid on purpose.
+**Writes:** the two charts, `walkthrough_out/step3.md`, `walkthrough_out/step3.json`,
+`walkthrough_out/step3/`.
+
+That's the walkthrough: an Anomaly Detection Agent built from normal runs only, and run
+on runs it had never seen.
+
+## Going further: test, deliver, score
+
+The walkthrough stops at Step 3. The `fit/` scripts carry the same agent through the
+rest of its lifecycle: a one-shot test, a delivery without labels, and scoring that
+delivery. The scripts call these Stages 5-7; Stage 4, `fit/optimize.py`, is Step 2's
+build, so run Step 2 first.
+
+### Promote, then test once (Stage 5)
 
 ```sh
 python3 fit/test.py
@@ -152,7 +238,7 @@ This is the one-shot test: once you have seen its number, the setting is frozen,
 tuning it further would make the test number optimistic. **Writes:** `fit/out/test.json`,
 `fit/out/test-predictions.ndjson`, `fit/out/test_state.json`.
 
-## Stage 6: deliver
+### Deliver (Stage 6)
 
 ```sh
 python3 fit/deliver.py
@@ -173,7 +259,7 @@ between two runs and are marked invalid on purpose, so no window mixes two runs.
 raise `sample_rate_interval_tolerance` to silence them.
 **Writes:** `eval_out/delivery/ad-output-delivery.csv`, `fit/out/deliver_state.json`.
 
-## Stage 7: score the delivery
+### Score the delivery (Stage 7)
 
 ```sh
 python3 fit/score_delivery.py
@@ -222,15 +308,15 @@ Step 3. The promoted blueprint, the optimization and the eval stay.
 | path | what it is |
 |---|---|
 | `setup.sh`, `requirements.txt`, `.env.example` | setup |
-| `data/roles/` | the role files, their label sidecars and `manifest.json` (Git LFS) |
-| `ad_api.py`, `fit/atai.py` | stdlib platform helpers: requests, uploads, polling, resume state |
-| `fit/optimize.py` | Stage 4 |
-| `fit/test.py` | Stage 5 |
+| `data/roles/` | Step 1: the role files, their label sidecars and `manifest.json` (Git LFS) |
+| `.claude/skills/tep-walkthrough/` | the coding-agent walkthrough: its instructions, talking points and the Step 2 and Step 3 scripts; it writes to `walkthrough_out/` |
+| `fit/optimize.py` | Step 2's build (Stage 4) |
+| `fit/test.py` | promote (used by Step 3) and the one-shot test (Stage 5) |
 | `fit/deliver.py` | Stage 6 |
 | `fit/score_delivery.py`, `fit/evaluate_detection.py`, `fit/tep_common.py` | Stage 7 |
-| `fit/cleanup.py` | delete the agents and bundles left on Newton |
-| `.claude/skills/tep-walkthrough/` | the Claude Code walkthrough; it writes to `walkthrough_out/` |
-| `AGENTS.md` | notes for other coding agents |
+| `fit/cleanup.py` | delete what the runs left on Newton |
+| `ad_api.py`, `fit/atai.py` | stdlib platform helpers: requests, uploads, polling, resume state |
+| `AGENTS.md` | notes for coding agents |
 
 ## Licence
 
