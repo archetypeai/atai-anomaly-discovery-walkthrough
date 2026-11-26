@@ -1,0 +1,155 @@
+{
+ "label_column": "label",
+ "labels": [
+  "normal",
+  "anomaly"
+ ],
+ "onset_sample": 160,
+ "channels": [
+  "xmeas_1",
+  "xmeas_2",
+  "xmeas_3",
+  "xmeas_4",
+  "xmeas_5",
+  "xmeas_6",
+  "xmeas_7",
+  "xmeas_8",
+  "xmeas_9",
+  "xmeas_10",
+  "xmeas_11",
+  "xmeas_12",
+  "xmeas_13",
+  "xmeas_14",
+  "xmeas_15",
+  "xmeas_16",
+  "xmeas_17",
+  "xmeas_18",
+  "xmeas_19",
+  "xmeas_20",
+  "xmeas_21",
+  "xmeas_22",
+  "xmv_1",
+  "xmv_2",
+  "xmv_3",
+  "xmv_4",
+  "xmv_5",
+  "xmv_6",
+  "xmv_7",
+  "xmv_8",
+  "xmv_9",
+  "xmv_10",
+  "xmv_11"
+ ],
+ "run_samples": 480,
+ "library": [
+  {
+   "file": "library/tep_library.csv",
+   "rows": 2480,
+   "sims": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ]
+   ],
+   "runs_rows": [
+    496,
+    496,
+    496,
+    496,
+    496
+   ]
+  }
+ ],
+ "validation": [
+  {
+   "file": "validation/tep_validation.csv",
+   "labels": "labels/tep_validation_labels.csv",
+   "runs": [
+    {
+     "fault_id": "idv_00",
+     "simulationrun": 41
+    },
+    {
+     "fault_id": "idv_00",
+     "simulationrun": 42
+    },
+    {
+     "fault_id": "idv_01",
+     "simulationrun": 1
+    },
+    {
+     "fault_id": "idv_10",
+     "simulationrun": 1
+    }
+   ],
+   "normal": 1280,
+   "anomaly": 640
+  }
+ ],
+ "test": [
+  {
+   "file": "test/tep_test.csv",
+   "labels": "labels/tep_test_labels.csv",
+   "runs": [
+    {
+     "fault_id": "idv_00",
+     "simulationrun": 52
+    },
+    {
+     "fault_id": "idv_00",
+     "simulationrun": 53
+    },
+    {
+     "fault_id": "idv_01",
+     "simulationrun": 2
+    },
+    {
+     "fault_id": "idv_10",
+     "simulationrun": 2
+    }
+   ],
+   "normal": 1280,
+   "anomaly": 640
+  }
+ ],
+ "delivery": [
+  {
+   "file": "delivery/tep_delivery.csv",
+   "labels": "labels/tep_delivery_labels.csv",
+   "runs": [
+    {
+     "fault_id": "idv_00",
+     "simulationrun": 96
+    },
+    {
+     "fault_id": "idv_00",
+     "simulationrun": 344
+    },
+    {
+     "fault_id": "idv_01",
+     "simulationrun": 26
+    },
+    {
+     "fault_id": "idv_10",
+     "simulationrun": 26
+    }
+   ]
+  }
+ ]
+}
