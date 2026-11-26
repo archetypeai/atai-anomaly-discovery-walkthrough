@@ -13,7 +13,7 @@ an overview (Step 0), then three steps (data, build, run) with charts, pausing f
 
 - **Charts:** the scripts write SVG files to `walkthrough_out/`. Show them inline if you
   can; otherwise give the user the paths.
-- **Long runs:** Step 3 (`scripts/step3_run.py`) runs 2 agents on Newton (about a minute on the free trial)
+- **Long runs:** Step 3 (`scripts/step3_run.py`) runs 2 batch sessions on the Archetype platform (about a minute on the free trial)
   and blocks until every run is done. If your commands time out sooner, start it in a terminal or in the
   background and wait for `2/2 runs done` in its output before running
   `scripts/step3_charts.py`. Rerunning it is safe: it resumes from

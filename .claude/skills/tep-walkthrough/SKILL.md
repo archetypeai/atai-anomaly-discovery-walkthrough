@@ -1,7 +1,7 @@
 ---
 name: tep-walkthrough
 description: >-
-  Guided, beginner-friendly walkthrough of Archetype AI's chemical plant (Tennessee Eastman, TEP) anomaly discovery quickstart in this repo: an overview, then 3 steps with charts: the data, building the Anomaly Detection Agent with the Archetype platform's Optimizations API (Newton, the world model, embeds the sensor windows), then promoting it, running it as batch agents with Omega embeddings on, and charting the anomaly score and a 2-D embedding map. Also sets the repo up first (Git LFS, virtual environment, .env) when it isn't. Use whenever someone asks to set up, try, demo, walk through, explain or "show me" this quickstart, the TEP / chemical plant anomaly example, or anomaly discovery with Newton or the Archetype platform for a beginner, even if they don't name the skill.
+  Guided, beginner-friendly walkthrough of Archetype AI's chemical plant (Tennessee Eastman, TEP) anomaly discovery quickstart in this repo: an overview, then 3 steps with charts: the data, building the Anomaly Detection Agent with the Archetype platform's Optimizations API (Newton, the world model, embeds the sensor windows), then promoting it, packaging and deploying it in batch, running a session per test run with Omega embeddings on, and charting the anomaly score and a 2-D embedding map. Also sets the repo up first (Git LFS, virtual environment, .env) when it isn't. Use whenever someone asks to set up, try, demo, walk through, explain or "show me" this quickstart, the TEP / chemical plant anomaly example, or anomaly discovery with Newton or the Archetype platform for a beginner, even if they don't name the skill.
 ---
 
 # TEP quickstart walkthrough
@@ -47,7 +47,7 @@ Needed when `.venv/bin/python` is missing or `.env` has no `ATAI_API_KEY` (check
 it is set, never print it). Otherwise skip straight to Step 0.
 
 1. If the current folder isn't this repo, clone it into a new folder and work there:
-   `git clone https://github.com/archetypeai/anomaly-discovery-agent-ft-onboarding.git`
+   `git clone https://github.com/archetypeai/atai-anomaly-discovery-walkthrough.git`
    (Git LFS must be installed, or the data files arrive as empty pointers).
 2. Run `./setup.sh`. It fetches the LFS data, creates `.venv`, installs requirements and
    writes `.env` from `ATAI_API_KEY` in the environment. It works for production and
@@ -131,7 +131,7 @@ What the scripts do: `step3_run.py` promotes Step 2's winning trial to a bluepri
 (reusing it if already promoted; no evaluation), packages it, deploys the package as
 `batch`, and runs 2 sessions on that deployment at once: the first normal run and
 the IDV 1 run from `tep_test.csv` with labels removed. 0.8 min on the free trial, 2026-11-07
-(measured with bundles, before Agent Lifecycle 2.0; not yet rerun). If Step 2 has a new
+(measured before Agent Lifecycle 2.0; not yet rerun). If Step 2 has a new
 optimization since the last Step 3, it moves the old Step 3 outputs aside and starts
 over. `step3_charts.py` draws a 2-D map of the two test
 runs' windows (PCA fitted on those windows' Omega embeddings plus their per-sensor

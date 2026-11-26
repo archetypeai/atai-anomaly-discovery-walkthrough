@@ -58,8 +58,6 @@ def main() -> int:
         with lock:
             save_state(STATE, state)
 
-    if "bundle" in state or "agents" in state:
-        raise SystemExit(f"{STATE} is from a bundle or instance delivery: move it aside")
     if "package" not in state:
         pkg = create_package(bp["id"], "AD TEP quickstart delivery")
         state["package"] = pkg["id"]

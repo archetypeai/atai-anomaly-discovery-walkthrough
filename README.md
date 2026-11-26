@@ -36,7 +36,7 @@ If your agent loads skills from `.claude/skills/`, `/tep-walkthrough` does the s
 anywhere else (the agent clones the repo first):
 
 ```text
-Clone https://github.com/archetypeai/anomaly-discovery-agent-ft-onboarding.git into a new folder and follow .claude/skills/tep-walkthrough/SKILL.md.
+Clone https://github.com/archetypeai/atai-anomaly-discovery-walkthrough.git into a new folder and follow .claude/skills/tep-walkthrough/SKILL.md.
 ```
 
 Agents also find it through [`AGENTS.md`](AGENTS.md). The key is never typed into the
@@ -46,8 +46,8 @@ walkthrough asks.
 ## Setup
 
 ```sh
-git clone https://github.com/archetypeai/anomaly-discovery-agent-ft-onboarding.git   # needs Git LFS
-cd anomaly-discovery-agent-ft-onboarding
+git clone https://github.com/archetypeai/atai-anomaly-discovery-walkthrough.git   # needs Git LFS
+cd atai-anomaly-discovery-walkthrough
 ./setup.sh
 ```
 
@@ -200,22 +200,35 @@ on runs it had never seen.
 
 ## Going further: test, deliver, score
 
-The walkthrough stops at Step 3. The `fit/` scripts carry the same agent through the
-rest of its lifecycle: a one-shot test, a delivery without labels, and scoring that
-delivery. The scripts call these Stages 5-7; Stage 4, `fit/optimize.py`, is Step 2's
-build, so run Step 2 first.
+Steps 1 to 3 build an agent and run it. Before you rely on one, you would want to know
+three more things, and the `fit/` scripts answer them for the agent you built in Step 2:
 
-### Promote, then test once (Stage 5)
+| question | what you do | script |
+|---|---|---|
+| **How good is it, really?** | Grade it once on runs that played no part in building it. | `fit/test.py` |
+| **What does using it look like?** | Hand it new data with no answers attached, as a plant would, and collect its alarms. | `fit/deliver.py` |
+| **How did that go?** | Compare those alarms with what actually happened: which faults it caught, how fast, and how often it cried wolf. | `fit/score_delivery.py` |
+
+Run them in this order, after Step 2. The first two take about a minute each on the free
+trial; the third runs on this machine in seconds.
+
+### Test it once: how good is it, really?
 
 ```sh
 python3 fit/test.py
 ```
 
-1. **Promote** the best trial to a blueprint, `ad-<trial>`: its settings and fitted
-   Anomaly Detection Agent become a reusable model. `--trial otr_…` picks another trial.
-2. **Evaluate** the test file **once** with the Evals API, with predictions.
-3. **Check** every prediction's label against the sidecar, and the confusion matrix
-   against Newton's, before reporting.
+Step 2's scores came from the validation file, the same file used to pick the winning
+setting, so they flatter the agent a little: it was chosen because it did well there.
+The test file has played no part so far, which makes it a fair exam.
+
+1. **Save the winner.** The best setting from Step 2 becomes a reusable agent on the
+   platform (a promoted blueprint), the same thing Step 3 does. `--trial otr_…` picks
+   another setting.
+2. **Grade it.** The platform runs it over the whole test file (2 normal runs, an IDV 1
+   run and an IDV 10 run) and compares each verdict with the file's answers.
+3. **Double-check.** The script recounts the results from the individual verdicts and
+   confirms they match the platform's totals before reporting.
 
 **Expect** (free trial, 2026-11-07, about 1 min):
 
@@ -229,47 +242,62 @@ eval evl_…  blueprint ad-otr_…  (window 48, step 8, threshold 1.215; 15 abst
     idv_10      0 /    40  0.000
 ```
 
-- **IDV 1 is caught in every window after the fault, IDV 10 in none.** This test run of
-  IDV 10 stays inside the normal range at this threshold: the hard fault, as on
-  validation. No normal window raised a false alarm.
-- **The 15 abstained windows** are the ones across a gap between runs.
+- **The easy fault is caught every time, the hard one never.** After IDV 1 starts, all
+  40 of its windows raise the alarm. IDV 10's 40 windows stay under the alarm line in
+  this run, so none do.
+- **No false alarms:** not one of the 140 normal windows raised the alarm.
+- **Overall score:** macro-F1 0.75 out of 1, against 0.88 on validation. That drop is
+  the point of testing on untouched data.
+- **The 15 "abstained" windows** span the gap between two runs, and are skipped on
+  purpose.
 
-This is the one-shot test: once you have seen its number, the setting is frozen, since
-tuning it further would make the test number optimistic. **Writes:** `fit/out/test.json`,
-`fit/out/test-predictions.ndjson`, `fit/out/test_state.json`.
+Take this exam **once**. If you change the settings after seeing the result and test
+again, the agent has in effect seen the answers, and the score stops being a fair one.
+**Writes:** `fit/out/test.json`, `fit/out/test-predictions.ndjson`,
+`fit/out/test_state.json`.
 
-### Deliver (Stage 6)
+### Deliver: what does using it look like?
 
 ```sh
 python3 fit/deliver.py
 ```
 
-1. **Bundle** Stage 5's blueprint with scores in the output. On production it adds
-   `step_size: 1`, a score for every 3-minute sample; on the free trial it keeps the
-   trial's step (8), a score every 24 minutes (`--step 1` to override).
-2. **Run** it over `tep_delivery.csv`, uploaded without labels.
-3. **Download** the output, checking it covers the whole input.
+In real use nobody tells the agent which readings are faults. This step works the same
+way: the delivery file (2 normal runs, an IDV 1 run and an IDV 10 run) has no answers in
+it. They are kept aside in `data/roles/labels/` for the next step.
 
-**Expect** (free trial, 2026-11-07, about 1 min): `bundle bnd_…`, `agent agt_…`,
-`verified: output covers the full input (100.0%)`, then `1 outputs in eval_out/delivery`.
-The run's log may also show `sampling-rate variance` warnings, a few per boundary between
-joined runs (for example `5 windows detected with a sampling-rate variance of 4189.0%,
-above the tolerance of 5.0%`). They are expected: those windows straddle the one-day gap
-between two runs and are marked invalid on purpose, so no window mixes two runs. Don't
-raise `sample_rate_interval_tolerance` to silence them.
+1. **Package and deploy** the saved agent on the platform, as in Step 3.
+2. **Run** it over `tep_delivery.csv`: one session reads the whole file.
+3. **Download** its output: an anomaly score and a normal-or-anomaly verdict for every
+   2.4-hour window, one every 24 minutes of plant time.
+
+**Expect:** about a minute on the free trial (measured 2026-11-07, before the move to
+packages, deployments and sessions; not yet rerun). The script logs the package, the
+batch deployment and the session as it creates them, and ends with
+`1 outputs in eval_out/delivery`. `sampling-rate variance` warnings in the run's log are
+expected: they come from the one-day gap between joined runs, where windows are skipped
+on purpose. Don't raise `sample_rate_interval_tolerance` to silence them.
 **Writes:** `eval_out/delivery/ad-output-delivery.csv`, `fit/out/deliver_state.json`.
 
-### Score the delivery (Stage 7)
+### Score the delivery: how did that go?
 
 ```sh
 python3 fit/score_delivery.py
 ```
 
-Pairs each window with the held-back label of its last row (invalid windows, those
-across a gap, are left out) and reports, per fault type, the detection rate (share of
-windows after the fault over the threshold), runs detected (3 windows in a row over it,
-so one spike doesn't count), the delay to that detection and AUROC; and the false-alarm
-rate on normal windows.
+Now the kept-aside answers come out, and the script lines them up with the agent's
+alarms. Nothing runs on the platform. For each fault it reports:
+
+- **Detection rate (`det%`):** of the windows after the fault started, the share that
+  raised the alarm.
+- **Runs detected (`sims`):** whether the fault was caught at all. It counts once the
+  alarm holds for 3 windows in a row, so a single spike doesn't count.
+- **Delay (`delay h`):** how long after the fault started that happened.
+- **AUROC:** how well the score separates faulty from normal, whatever the alarm line: 1
+  is perfect, 0.5 is a coin flip.
+
+And for the normal windows, the **false-alarm rate:** how often it raised the alarm when
+nothing was wrong.
 
 **Expect** (free trial, 2026-11-07):
 
@@ -285,11 +313,12 @@ ad-output-delivery.csv: 220 windows, 15 invalid  score median 1.073  p99 7.631  
   mean detection rate: 81.2%   sims detected: 2/2   macro AUROC: 0.925
 ```
 
-- **Both faults are caught** in the delivery: IDV 1 at once, IDV 10 after 6.4 hours, with
-  62.5% of its windows over the threshold. IDV 10's runs differ: the test run's stayed
-  below it.
+- **Both faults are caught.** IDV 1 at once. IDV 10 after 6.4 hours, with 62.5% of its
+  windows over the alarm line. This IDV 10 run strays further from normal than the one
+  in the test file, which was missed: the hard fault is hit and miss.
 - **One false alarm** in 140 normal windows (0.71%).
-- **At step 8 a window ends every 24 minutes,** so the delay is in steps of 0.4 h.
+- **Delays come in steps of 24 minutes,** since that is how often the agent gives a
+  verdict.
 
 **Writes:** `eval_out/delivery/evaluation.json`.
 
@@ -300,8 +329,9 @@ python3 fit/cleanup.py           # list what would be deleted, and what stays
 python3 fit/cleanup.py --yes     # delete it
 ```
 
-Deletes the agents and bundles left on Newton by Stage 6 and by the walkthrough's
-Step 3. The promoted blueprint, the optimization and the eval stay.
+Deletes what the runs left on the platform: the sessions, deployments and packages from
+Step 3 and from the delivery. The project, the saved agent (the promoted blueprint), the
+optimization and the test's evaluation stay.
 
 ## Repo layout
 
@@ -310,11 +340,11 @@ Step 3. The promoted blueprint, the optimization and the eval stay.
 | `setup.sh`, `requirements.txt`, `.env.example` | setup |
 | `data/roles/` | Step 1: the role files, their label sidecars and `manifest.json` (Git LFS) |
 | `.claude/skills/tep-walkthrough/` | the coding-agent walkthrough: its instructions, talking points and the Step 2 and Step 3 scripts; it writes to `walkthrough_out/` |
-| `fit/optimize.py` | Step 2's build (Stage 4) |
-| `fit/test.py` | promote (used by Step 3) and the one-shot test (Stage 5) |
-| `fit/deliver.py` | Stage 6 |
-| `fit/score_delivery.py`, `fit/evaluate_detection.py`, `fit/tep_common.py` | Stage 7 |
-| `fit/cleanup.py` | delete what the runs left on Newton |
+| `fit/optimize.py` | Step 2's build |
+| `fit/test.py` | going further: the one-shot test; Step 3 uses its promote |
+| `fit/deliver.py` | going further: the delivery |
+| `fit/score_delivery.py`, `fit/evaluate_detection.py`, `fit/tep_common.py` | going further: scoring the delivery |
+| `fit/cleanup.py` | delete what the runs left on the platform |
 | `ad_api.py`, `fit/atai.py` | stdlib platform helpers: requests, uploads, polling, resume state |
 | `AGENTS.md` | notes for coding agents |
 

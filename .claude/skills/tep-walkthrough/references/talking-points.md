@@ -22,7 +22,7 @@ Never use these interchangeably, in the fixed text or when answering questions.
 `setup.sh` reports which deployment the key belongs to; quote the matching column.
 Free-trial times measured 2026-11-07 on the mini dataset; production not yet timed
 (expect the same or faster). For contrast, the full dataset took about 30 min for
-Step 2 and 95 min for Step 3's agent runs on the free trial.
+Step 2 and 95 min for Step 3's sessions on the free trial.
 
 | Step | Where it runs | Free trial | Production |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Step 2 and 95 min for Step 3's agent runs on the free trial.
 | 1 · Data | The coding agent, locally | seconds | seconds |
 | 2 · Build | Archetype platform: Optimizations API (Newton embeds the windows) | ~50 s (10 s upload, 40 s fit), plus any queue | not yet timed |
 | 3 · Promote, package, deploy | Archetype platform: Agent APIs | seconds | seconds |
-| 3 · 2 sessions | Archetype platform: one batch session per test run, both at once (Newton embeds the windows) | ~1 min (measured with bundles, before Agent Lifecycle 2.0) | not yet timed |
+| 3 · 2 sessions | Archetype platform: one batch session per test run, both at once (Newton embeds the windows) | ~1 min (measured before Agent Lifecycle 2.0; not yet rerun) | not yet timed |
 | 3 · Charts | The coding agent: PCA and drawing | seconds | seconds |
 
 Platform times vary with load. The free trial runs on CPU, allows 3 jobs per org at

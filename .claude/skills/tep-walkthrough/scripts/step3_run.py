@@ -51,15 +51,13 @@ def main() -> int:
     if not opt:
         sys.exit("no optimization yet: run step2_optimize.py first")
     st = json.loads(STATE.read_text()) if STATE.exists() else {}
-    if st and (st.get("optimization") != opt or "bundle" in st):
-        # an earlier Step 3 built on another optimization, or on a bundle (before Agent
-        # Lifecycle 2.0): keep it aside, start over on this one
+    if st and st.get("optimization") != opt:
+        # an earlier Step 3 built on another optimization: keep it aside, start over on this one
         old = OUT / f"step3_{st.get('optimization', 'old')}"
         while old.exists():
             old = old.with_name(old.name + "_old")
         DIR.rename(old)
-        log(f"earlier Step 3 outputs moved to {old.relative_to(OUT.parent)}"
-            + (": Step 2 has a new optimization" if st.get("optimization") != opt else ": they came from a bundle"))
+        log(f"earlier Step 3 outputs moved to {old.relative_to(OUT.parent)}: Step 2 has a new optimization")
         st = {}
     DIR.mkdir(parents=True, exist_ok=True)
     console = console_base(api_base())
