@@ -179,9 +179,12 @@ python3 .claude/skills/tep-walkthrough/scripts/step3_charts.py
 
 The two charts:
 
-- **Map** (`walkthrough_out/step3_pca.svg`): each dot is one 2.4-hour window from either
-  run, blue where the agent said normal, red where it said anomaly. Its two axes are the
-  directions in which the two runs' windows differ most (PCA).
+- **Embedding map** (`walkthrough_out/step3_pca.svg`): a picture of Newton's embeddings.
+  Each dot is one 2.4-hour window from either run, placed by its embedding (the
+  fingerprint Newton made of it, with the per-sensor statistics), so windows that
+  behaved alike sit close together. A dot is blue where the agent said normal and red
+  where it said anomaly. An embedding has thousands of numbers, so the map flattens them
+  to two: its axes are the two directions in which the windows differ most (PCA).
 - **Anomaly score** (`walkthrough_out/step3_score.svg`): the score over time for both
   runs, against the threshold. Expect the faulty run's first sustained alarm (3 windows
   in a row over the threshold) about 1-1.5 hours after the fault starts. A normal run

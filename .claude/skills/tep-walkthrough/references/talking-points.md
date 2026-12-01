@@ -195,7 +195,7 @@ Show the map, then the score chart, then that file exactly, and no more.
 <!-- step3-end -->
 **Step 3 done: the Anomaly Detection Agent on two new runs**
 
-- **Map (first chart above):** each dot is one 2.4-hour window from either run; blue where the agent said normal, red where it said anomaly. {map_sentence}
+- **Embedding map (first chart above):** each dot is one 2.4-hour window from either run, placed by the fingerprint (embedding) Newton made of it, so windows that behaved alike sit close together; blue where the agent said normal, red where it said anomaly. {map_sentence}
 - **Anomaly score (second chart above):** {score_sentence}
 
 View live status in the console: {deployment_link}

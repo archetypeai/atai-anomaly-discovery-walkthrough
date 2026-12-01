@@ -220,7 +220,7 @@ def pca_chart(P, runs):
                     ("anomaly", f'<circle cx="4" cy="-4" r="3.6" fill="{RED}"/>')):
         body += [f'<g transform="translate({lx},{ly})">{mark}</g>', text(lx + 16, ly, s)]
         lx += 16 + 6.4 * len(s) + 26
-    return svg(w, h, "Map of the two new runs' windows",
+    return svg(w, h, "Embedding map of the two new runs' windows",
                "Each dot is one 2.4-hour window, blue where the Anomaly Detection Agent said normal and red "
                "where it said anomaly, over soft contours that deepen where a group's windows crowd. The "
                "normal windows form one tight blue cluster; the anomaly windows spread far away from it.",
