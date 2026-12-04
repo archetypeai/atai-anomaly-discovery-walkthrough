@@ -33,8 +33,8 @@ Step 2 and 95 min for Step 3's sessions on the free trial.
 | 3 · 2 sessions | Archetype platform: one batch session per test run, both at once (Newton embeds the windows) | ~1 min (measured before Agent Lifecycle 2.0; not yet rerun) | not yet timed |
 | 3 · Charts | The coding agent: PCA and drawing | seconds | seconds |
 
-Platform times vary with load. The free trial runs on CPU, allows 3 jobs per org at
-once and stops any job after 2 hours. On production, the repo's saved optimization is
+Platform times vary with load. The free trial runs batch jobs on GPU and serving on
+CPU, allows 3 jobs per org at once and stops any job after 2 hours. On production, the repo's saved optimization is
 only reachable for keys in the repo authors' org; everyone else gets a fresh one.
 
 ## Who does what

@@ -65,8 +65,8 @@ Then run every script from the repo root with the environment active
 `walkthrough_out/` and resumes from them; to start again from scratch, move `fit/out/`,
 `walkthrough_out/` and `eval_out/` aside.
 
-**On the free trial** (`try.archetypeai.app`) jobs run on CPU, 3 at a time, and stop
-after 2 hours. The scripts detect it from the endpoint and say when they change a
+**On the free trial** (`try.archetypeai.app`) batch jobs run on GPU and serving on CPU;
+jobs run 3 at a time and stop after 2 hours. The scripts detect it from the endpoint and say when they change a
 default for it.
 
 ## Step 1: The data
