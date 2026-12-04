@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 5 -- promote the best trial and test it once with the Evals API.
+"""Going further, test it once -- promote the best trial and test it once with the Evals API.
 
     python3 fit/test.py                  # best trial across fit/optimize.py's runs, on the test file
     python3 fit/test.py --trial otr_...  # a specific trial of the best run
@@ -73,7 +73,7 @@ def promote(opt_id: str, trial_id: str | None, key: str | None = None) -> dict:
     body = {
         "name": f"AD TEP quickstart (w {vals['window_size']}, step {vals['step_size']}, k {vals['n_neighbors']}, "
                 f"{vals['metric']}, PCA {vals['pca_components']}, threshold {vals['threshold']:.3f})",
-        "description": f"Promoted from {opt_id}; detector fitted on the 40 fault-free reference sims."}
+        "description": f"Promoted from {opt_id}; detector fitted on the 5 fault-free training runs."}
     # The platform's key unless one is asked for: <base key>-<trial id>, so
     # ad-tep-qs-otr_... (fit/atai.py's BASE_KEY). Choosing one can take the admin role.
     bp = request("POST", url, body={**body, "blueprint_key": key} if key else body)

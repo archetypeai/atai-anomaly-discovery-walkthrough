@@ -346,15 +346,12 @@ def download_results(session_id: str, out_path: str,
     WAITS FOR THE ARTIFACT TO FINISH SYNCING, which is not the same thing as the
     run finishing. The output row is created while the agent is still writing and
     is filled in afterwards, so a download issued the moment the status flips to
-    `completed` can capture a prefix. Measured on a 298.94 MB run: the first fetch
-    returned 10,652 of 12,648 windows -- 84.2%, a perfectly well-formed CSV with
-    zero invalid windows and nothing to suggest it was short. It scored 1002.8
-    lead hours against a true 27.0. Re-fetching the same artifact minutes later
-    returned all 12,648 rows.
+    `completed` can capture a prefix: a well-formed CSV that is simply short,
+    which would score as if it were complete.
 
-    The console shows this as artifact status PARTIAL -> COMPLETE, but /results
-    carries no status field -- only filename, num_bytes and ref -- so a client
-    cannot ask. It has to verify by content, which is what this does:
+    The output's own status (`file_attributes.job_output.status`, PARTIAL ->
+    COMPLETE) is checked first when present. On top of that this verifies by
+    content:
 
       * `source_csv` given: re-fetch until the last scored window reaches the end
         of that input. Needs no knowledge of window/step -- which come from the
@@ -366,8 +363,8 @@ def download_results(session_id: str, out_path: str,
     try exactly once, for runs that finished long ago or failed), then `settle_s`
     for the artifact to catch up once it does. The file is written to a temporary
     name and only moved to out_path when it passes, so a caller never finds a
-    prefix at the real path -- a short file there would be scored as complete by
-    evaluate_anomalies.py and skipped as already-downloaded by run_ad_eval.py.
+    prefix at the real path (it would be scored as complete, and skipped as
+    already downloaded on a rerun).
     """
     appear_deadline = time.time() + appear_s
     while True:

@@ -63,8 +63,8 @@ def write(name: str, content: str) -> Path:
 
 
 def console_base(api_base: str) -> str:
-    """The console lives at the deployment root: https://<host>/console/dashboard/..."""
-    return api_base.removesuffix("/api") + "/console/dashboard"
+    """The console lives at the deployment root: https://<host>/console/..."""
+    return api_base.removesuffix("/api") + "/console"
 
 
 def dump(obj) -> str:

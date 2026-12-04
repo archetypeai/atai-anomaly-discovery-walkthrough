@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 4 -- tune on the platform with the Optimizations API.
+"""Step 2 -- tune on the platform with the Optimizations API.
 
     python3 fit/optimize.py                          # 2 trials: k 5 and k 10 at the full search's winner
     python3 fit/optimize.py --new --window 32,48,64 --k 5,10,20 --trials 6

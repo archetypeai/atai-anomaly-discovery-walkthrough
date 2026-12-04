@@ -4,14 +4,14 @@
     python3 fit/cleanup.py            # list what would be deleted, and what stays
     python3 fit/cleanup.py --yes      # delete it
 
-It starts from the packages the stages recorded in fit/out/:
+It starts from the packages the scripts recorded in fit/out/:
 
-  Stage 6       the delivery's (deliver_state.json). Its outputs are already in
+  Delivery      the delivery's (deliver_state.json). Its outputs are already in
                 eval_out/delivery/.
   Walkthrough   Step 3's (walkthrough_out/step3/state.json).
 
 For each package it lists the package's deployments and their sessions, so a
-session or deployment a stage never got to record is found too. Sessions go
+session or deployment a script never got to record is found too. Sessions go
 first, then deployments, then the package: each holds the one after it. A
 session still going is cancelled and a deployment still up is stopped before
 it is deleted, and an id already gone counts as done. Progress goes to
@@ -57,7 +57,7 @@ def main() -> int:
 
     walk_path = REPO / "walkthrough_out" / "step3" / "state.json"
     walk = json.loads(walk_path.read_text()) if walk_path.exists() else {}
-    packages = {"Stage 6": load_state(state_path("deliver")).get("package"),
+    packages = {"Delivery": load_state(state_path("deliver")).get("package"),
                 "Walkthrough": walk.get("package")}
     targets = []                                   # (stage, kind, id), each before what it holds
     for stage, pkg in packages.items():
@@ -72,7 +72,7 @@ def main() -> int:
     done = load_state(done_path)
     gone = set(done.get("deleted", []))
     todo = [t for t in targets if t[2] not in gone]
-    for stage in ("Stage 6", "Walkthrough"):
+    for stage in ("Delivery", "Walkthrough"):
         mine = [t for t in todo if t[0] == stage]
         print(f"{stage}: " + ", ".join(f"{sum(t[1] == kind for t in mine)} {kind}" for kind in URLS) + " to delete")
     test = load_state(state_path("test"))

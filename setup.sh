@@ -8,7 +8,7 @@
 # endpoint is found by asking production and the free trial which accepts the key
 # (ATAI_API_ENDPOINT, when set, is tried first).
 #
-# Exit status: 0 ready, 2 set up but the API key is missing (Stages 0-3 still work),
+# Exit status: 0 ready, 2 set up but the API key is missing (Step 1 still works),
 # 3 the key was rejected by every deployment (it is removed from .env, so the next run
 # in a terminal asks for one again).
 set -euo pipefail
@@ -139,7 +139,7 @@ done
 
 if [ "$status" = 2 ]; then
     say ""
-    say "Almost done: no API key yet (needed from Step 2 / Stage 4 on). In your own terminal, run"
+    say "Almost done: no API key yet (needed from Step 2 on). In your own terminal, run"
     say "  cd \"$PWD\" && ./setup.sh"
     say "and type the key at the hidden prompt (production or free trial: the endpoint is found for you)."
     exit 2
