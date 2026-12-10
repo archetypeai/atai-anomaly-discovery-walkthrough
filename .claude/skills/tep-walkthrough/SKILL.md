@@ -78,7 +78,7 @@ Nothing runs. Show the talking points' Step 1 text exactly as written, from the 
 the "Only if asked" notes below it), and add nothing before or after it: no time estimate and no platform vs
 coding agent note (the text already says nothing runs), no chart. Then wait for "next".
 
-## Step 2: Build (Archetype platform, about a minute)
+## Step 2: Build (Archetype platform, about 3 minutes)
 
 Three messages, each shown exactly as written in the talking points' Step 2 section, with
 nothing added before or after:
@@ -100,13 +100,13 @@ library and validation files and creates an optimization on that copy, with
 `output_score` and `output_embeddings` pinned (a package can't turn them on later). The platform has Newton embed every window with
 Omega, fits the Anomaly Detection Agent (a nearest-neighbour model) on normal runs and
 scores each setting on validation. The repo ships no saved optimization for the mini
-dataset, so a first run starts a fresh one: 52 s on the free trial (2026-11-07: 10 s
-uploading, 40 s on the platform), plus any queue. If `fit/out/optimize_state.json` exists and
+dataset, so a first run starts a fresh one: 3.1 min on the free trial (2026-12-10: 9 s
+uploading, 3 min on the platform), plus any queue. If `fit/out/optimize_state.json` exists and
 this key can reach it, the script just reports it (seconds); if not, it moves that file
 to `walkthrough_out/` and starts fresh. Answer questions from the talking points' "Only
 if asked" notes.
 
-## Step 3: Run (Archetype platform, about a minute)
+## Step 3: Run (Archetype platform, about 3.5 minutes)
 
 Four kinds of message, each shown exactly as written in the talking points' Step 3
 section, with nothing added before or after:
@@ -130,8 +130,7 @@ link and progress messages: the end text carries the link.
 What the scripts do: `step3_run.py` promotes Step 2's winning trial to a blueprint
 (reusing it if already promoted; no evaluation), packages it, deploys the package as
 `batch`, and runs 2 sessions on that deployment at once: the first normal run and
-the IDV 1 run from `tep_test.csv` with labels removed. 0.8 min on the free trial, 2026-11-07
-(measured before Agent Lifecycle 2.0; not yet rerun). If Step 2 has a new
+the IDV 1 run from `tep_test.csv` with labels removed. 3.3 min on the free trial for both, 2026-12-10. If Step 2 has a new
 optimization since the last Step 3, it moves the old Step 3 outputs aside and starts
 over. `step3_charts.py` draws a 2-D map of the two test
 runs' windows (PCA fitted on those windows' Omega embeddings plus their per-sensor
