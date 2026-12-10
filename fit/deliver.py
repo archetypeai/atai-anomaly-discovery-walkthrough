@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 6 -- deliver: run the promoted blueprint in batch over files with no labels.
+"""Going further, deliver -- run the promoted blueprint in batch over files with no labels.
 
     python3 fit/deliver.py
     python3 fit/deliver.py --parallel 3   # 3 sessions at once (the free trial's default)
@@ -11,7 +11,7 @@ step Optimize chose and the eval scored: one score every 8 samples (24 minutes).
 The package is deployed as `batch`, and a session on that deployment runs over
 each delivery file. The input is data/roles/delivery/tep_delivery.csv (4 runs:
 2 normal, IDV 1, IDV 10), which carries no label column: the labels stay in
-data/roles/labels/ until Stage 7 reads them.
+data/roles/labels/ until fit/score_delivery.py reads them.
 
 Writes eval_out/delivery/ad-output-*.csv and fit/out/deliver_state.json (resume:
 finished outputs are skipped, started sessions are polled, not started again).

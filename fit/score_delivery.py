@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 7 -- score the delivery against the held-back labels. Offline.
+"""Going further, score the delivery -- against the held-back labels. Offline.
 
     python3 fit/score_delivery.py
 

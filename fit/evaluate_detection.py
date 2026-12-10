@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 7 — score downloaded AD outputs against the TEP labels. Offline.
+"""Going further, score the delivery — score downloaded AD outputs against the TEP labels. Offline.
 
     python3 fit/evaluate_detection.py \
         --platform-output eval_out/delivery/ad-output-delivery.csv --threshold 1.215
@@ -104,7 +104,7 @@ def main() -> int:
             print(f"{args.val_output.name}: {len(vscore):,} windows, {vinv} invalid; FAR at "
                   f"threshold {args.threshold} = {val_far*100:.2f}%; threshold for "
                   f"{args.far:.0%} FAR = {cal:.3f}")
-        # An Anomaly Detection Agent whose baked-in threshold IS the calibrated one (Stage 5) would print
+        # An Anomaly Detection Agent whose baked-in threshold IS the calibrated one (the test) would print
         # the same table twice; report the second only when it differs.
         if abs(cal - args.threshold) > 1e-3:
             runs["calibrated"] = cal

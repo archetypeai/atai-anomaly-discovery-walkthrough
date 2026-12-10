@@ -20,7 +20,7 @@ Never use these interchangeably, in the fixed text or when answering questions.
 ## Timings
 
 `setup.sh` reports which deployment the key belongs to; quote the matching column.
-Free-trial times measured 2026-11-07 on the mini dataset; production not yet timed
+Free-trial times measured 2026-12-10 on the mini dataset; production not yet timed
 (expect the same or faster). For contrast, the full dataset took about 30 min for
 Step 2 and 95 min for Step 3's sessions on the free trial.
 
@@ -28,13 +28,13 @@ Step 2 and 95 min for Step 3's sessions on the free trial.
 |---|---|---|---|
 | 0 · Setup | The coding agent (clone, LFS, venv) | 1-3 min | 1-3 min |
 | 1 · Data | The coding agent, locally | seconds | seconds |
-| 2 · Build | Archetype platform: Optimizations API (Newton embeds the windows) | ~50 s (10 s upload, 40 s fit), plus any queue | not yet timed |
+| 2 · Build | Archetype platform: Optimizations API (Newton embeds the windows) | ~3 min (9 s upload, 3 min fit), plus any queue | not yet timed |
 | 3 · Promote, package, deploy | Archetype platform: Agent APIs | seconds | seconds |
-| 3 · 2 sessions | Archetype platform: one batch session per test run, both at once (Newton embeds the windows) | ~1 min (measured before Agent Lifecycle 2.0; not yet rerun) | not yet timed |
+| 3 · 2 sessions | Archetype platform: one batch session per test run, both at once (Newton embeds the windows) | ~3.3 min | not yet timed |
 | 3 · Charts | The coding agent: PCA and drawing | seconds | seconds |
 
-Platform times vary with load. The free trial runs on CPU, allows 3 jobs per org at
-once and stops any job after 2 hours. On production, the repo's saved optimization is
+Platform times vary with load. The free trial runs batch jobs on GPU and serving on
+CPU, allows 3 jobs per org at once and stops any job after 2 hours. On production, the repo's saved optimization is
 only reachable for keys in the repo authors' org; everyone else gets a fresh one.
 
 ## Who does what
@@ -66,8 +66,8 @@ Two names you'll see along the way:
 The three steps:
 
 - **Step 1 · The data:** what the plant's sensor data looks like, and what each data file is for. Nothing runs.
-- **Step 2 · Build the Anomaly Detection Agent:** the Archetype platform builds the agent: Newton reads the sensor data, the agent learns what "normal" looks like from it, and the platform picks the best settings. About a minute.
-- **Step 3 · Run it:** the Anomaly Detection Agent checks two runs it has never seen, one normal and one with a fault. Two charts show when it raised the alarm. About a minute.
+- **Step 2 · Build the Anomaly Detection Agent:** the Archetype platform builds the agent: Newton reads the sensor data, the agent learns what "normal" looks like from it, and the platform picks the best settings. About 3 minutes.
+- **Step 3 · Run it:** the Anomaly Detection Agent checks two runs it has never seen, one normal and one with a fault. Two charts show when it raised the alarm. About 3.5 minutes.
 
 Say **"next"** to start Step 1.
 
@@ -111,7 +111,7 @@ Before running the script, say this, and no more:
 
 **What it does:** the Archetype platform builds the Anomaly Detection Agent. Newton, Archetype AI's world model, reads the sensor data in the training file; the agent learns what normal looks like from it; and the platform tries 2 settings on the validation file and keeps the one that best tells normal from faulty.
 
-**How long:** about 50 seconds on the free trial (a few seconds to upload, the rest on the platform). Longer if the platform is busy.
+**How long:** about 3 minutes on the free trial (a few seconds to upload, the rest on the platform). Longer if the platform is busy.
 
 - **On the Archetype platform (through its Agent APIs):** creates a project, `AD TEP quickstart`, that holds everything this walkthrough makes; stores the 2 files, fits the Anomaly Detection Agent on normal runs only, and scores each setting.
 - **Newton, the world model:** turns every 2.4-hour window into a fingerprint with Omega, its pretrained sensor encoder. Those fingerprints are what the agent learns from.
@@ -162,7 +162,7 @@ Only if asked:
   once and reuses it on later runs; it shows under Projects in the console.
 - Only k (the number of neighbours) is searched. The other settings (window 48, step 8,
   PCA 16, threshold 1.215, ...) were chosen earlier on the full dataset.
-- Expect k = 10 to win (macro-F1 0.884 vs 0.853, free trial 2026-11-07); precision 1.00
+- Expect k = 10 to win (macro-F1 0.884 vs 0.853, free trial 2026-12-10); precision 1.00
   vs 0.95. k = 5 vs 10 is close to a tie; the higher macro-F1 wins.
 
 ## Step 3: run the Anomaly Detection Agent
@@ -173,7 +173,7 @@ Before running the script, say this, and no more:
 
 **What it does:** the Archetype platform runs the Anomaly Detection Agent from Step 2 on data it has never seen. Newton turns every 2.4-hour window into a fingerprint and the agent scores it: the higher the score, the less it looks like normal.
 
-**How long:** about 50 seconds on the free trial, for both runs together. Longer if the platform is busy.
+**How long:** about 3.5 minutes on the free trial, for both runs together. Longer if the platform is busy.
 
 - **On the Archetype platform (through its Agent APIs):** saves Step 2's winning setting as a reusable Anomaly Detection Agent in the project, deploys it, then runs it on 2 test runs it has never seen, both at once: one normal and one with fault IDV 1, with their answers removed. They show whether it catches the fault.
 - **Newton, the world model:** turns every window of both runs into a fingerprint, for the agent to score.

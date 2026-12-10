@@ -23,8 +23,8 @@ OUT = REPO / "fit" / "out"
 CACHE = OUT / "uploads.json"
 TERMINAL = {"completed", "failed", "canceled", "cancelled"}
 
-# Since the 2026-10-12 re-seed the `ad` blueprint no longer takes window, step or
-# features from an Anomaly Detection Agent, so every request pins them. The 180 s cadence needs
+# The `ad` blueprint does not take window, step or features from an Anomaly
+# Detection Agent, so every request pins them. The 180 s cadence needs
 # no timestamp overrides: the default 5% sampling-rate tolerance invalidates
 # exactly the windows that straddle a seam. zscore_std_floor is not exposed by
 # `ad`; the platform fit uses its default.
@@ -184,7 +184,7 @@ def check_run_is_yours() -> None:
             raise
         sys.exit(f"fit/out/ records a run in project {saved['project']}, which this API key can't see "
                  "(it is this repo's run, or another account's). Move fit/out/ and eval_out/ aside, "
-                 "then rerun: Stage 4 finds or creates your own project.")
+                 "then rerun: Step 2 finds or creates your own project.")
 
 
 def save_state(path: Path, state: dict) -> None:

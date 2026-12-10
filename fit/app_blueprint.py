@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""Stage 9, once -- a blueprint for app-serving: the winning configuration, embeddings on.
+"""Once, after the test -- a blueprint for app-serving: the winning configuration, embeddings on.
 
     python3 fit/app_blueprint.py        # one 1-trial optimization (~5 min), then promote
 
-A package runs a blueprint exactly as promoted, and Stage 5's blueprint has
+A package runs a blueprint exactly as promoted, and the test's promoted blueprint has
 `output_embeddings: false`, so its agents return no embeddings and the app's
 embedding view gets no live trail. A package takes no values, so an output
 is turned on where values are pinned: a second optimization that pins every value
-of Stage 5's winning trial (window, step, k, metric, PCA, threshold, features)
+of the winning trial (window, step, k, metric, PCA, threshold, features)
 plus `output_embeddings: true`, on the same library and validation files, with
 one trial. Promoting that trial gives a blueprint that is the winning
 configuration with embeddings on, promoted like any other (no copied
-document), which the bridge and fit/library_embeddings.py package.
+document), ready to package and deploy for serving.
 
 The trial refits the detector, so it is a second artifact of the same
-configuration; its validation scores are printed next to the winner's, and
-fit/serve.py-style checks against Stage 6 are how to confirm it answers the same.
+configuration. The script logs the refit trial's validation macro-F1, recall and
+precision; compare them by hand with the winning trial's, which Step 2 printed
+(and fit/out/optimize_<id>.json keeps). That checks the refit on the validation
+file only: no script in this repo runs the refit blueprint on the delivery file.
 
 Writes fit/out/app_blueprint_state.json (resume: an optimization already
 started is polled, a trial already promoted is reused).
@@ -80,8 +82,7 @@ def main() -> int:
                               "values": {**winner["values"], "output_embeddings": True}}
         save_state(STATE, state)
         log(f"promoted {trial['id']} -> {bp['blueprint_key']} ({bp['id']})")
-    print(f"\napp-serving blueprint: {state['blueprint']['key']}; "
-          f"next: python3 fit/library_embeddings.py, then app-serving/")
+    print(f"\napp-serving blueprint: {state['blueprint']['key']}")
     return 0
 
 

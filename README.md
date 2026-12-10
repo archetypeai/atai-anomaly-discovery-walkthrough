@@ -17,8 +17,8 @@ The three steps, after a one-time setup:
 |---|---|---|---|
 | [Setup](#setup) | Git LFS data, Python environment, API key | this machine | 1-3 min |
 | [1 · The data](#step-1-the-data) | what the plant's sensor data looks like, and what each data file is for | nothing runs | - |
-| [2 · Build](#step-2-build-the-anomaly-detection-agent) | the platform builds the agent: Newton reads the sensor data, the agent learns what "normal" looks like from it, and the platform picks the best settings | Archetype platform | about a minute |
-| [3 · Run](#step-3-run-it) | the agent checks two runs it has never seen, one normal and one with a fault; two charts show when it raised the alarm | Archetype platform, charts on this machine | about a minute |
+| [2 · Build](#step-2-build-the-anomaly-detection-agent) | the platform builds the agent: Newton reads the sensor data, the agent learns what "normal" looks like from it, and the platform picks the best settings | Archetype platform | about 3 minutes |
+| [3 · Run](#step-3-run-it) | the agent checks two runs it has never seen, one normal and one with a fault; two charts show when it raised the alarm | Archetype platform, charts on this machine | about 3.5 minutes |
 
 ## Walk through it with a coding agent
 
@@ -26,7 +26,7 @@ The repo carries a walkthrough skill for coding agents,
 [`tep-walkthrough`](.claude/skills/tep-walkthrough/SKILL.md), and this README follows
 its order: setup, an overview, then the three steps. The agent sets the repo up, runs
 each step's script, shows the charts and explains them in plain language, pausing after
-each step. About 5 minutes in all. In the repo, ask your coding agent:
+each step. About 10 minutes in all. In the repo, ask your coding agent:
 
 ```text
 Follow .claude/skills/tep-walkthrough/SKILL.md and walk me through this repo.
@@ -65,8 +65,8 @@ Then run every script from the repo root with the environment active
 `walkthrough_out/` and resumes from them; to start again from scratch, move `fit/out/`,
 `walkthrough_out/` and `eval_out/` aside.
 
-**On the free trial** (`try.archetypeai.app`) jobs run on CPU, 3 at a time, and stop
-after 2 hours. The scripts detect it from the endpoint and say when they change a
+**On the free trial** (`try.archetypeai.app`) batch jobs run on GPU and serving on CPU;
+jobs run 3 at a time and stop after 2 hours. The scripts detect it from the endpoint and say when they change a
 default for it.
 
 ## Step 1: The data
@@ -112,7 +112,7 @@ reads the sensor data in the training file; the agent learns what normal looks l
 it; and the platform tries 2 settings on the validation file and keeps the one that best
 tells normal from faulty.
 
-**How long:** about 50 seconds on the free trial (a few seconds to upload, the rest on
+**How long:** about 3 minutes on the free trial (a few seconds to upload, the rest on
 the platform). Longer if the platform is busy.
 
 ```sh
@@ -139,7 +139,7 @@ from the normal windows it learned, the higher its anomaly score. The settings a
 window 48 (2.4 h), step 8 (a verdict every 24 min), L2 and threshold 1.215; only the
 number of neighbours is searched, **k = 5** against **k = 10**.
 
-**Expect** from the optimization (free trial, 2026-11-07, 52 s):
+**Expect** from the optimization (free trial, 2026-12-10, 3 min):
 
 ```
 otr_…  completed {"n_neighbors": 10}  macro_f1 0.8839  foreground_macro_f1 0.8732  detection_recall 0.7750  detection_precision 1.0000
@@ -159,8 +159,8 @@ embeddings in the output, which Step 3's map needs. To try other settings, run
 data it has never seen. Newton turns every 2.4-hour window into a fingerprint and the
 agent scores it: the higher the score, the less it looks like normal.
 
-**How long:** about 50 seconds on the free trial, for both runs together (measured
-2026-11-07, before the move to packages, deployments and sessions; not yet rerun).
+**How long:** about 3.5 minutes on the free trial, for both runs together (measured
+2026-12-10).
 Longer if the platform is busy.
 
 ```sh
@@ -212,7 +212,7 @@ three more things, and the `fit/` scripts answer them for the agent you built in
 | **What does using it look like?** | Hand it new data with no answers attached, as a plant would, and collect its alarms. | `fit/deliver.py` |
 | **How did that go?** | Compare those alarms with what actually happened: which faults it caught, how fast, and how often it cried wolf. | `fit/score_delivery.py` |
 
-Run them in this order, after Step 2. The first two take about a minute each on the free
+Run them in this order, after Step 2. The first two take about 3 minutes each on the free
 trial; the third runs on this machine in seconds.
 
 ### Test it once: how good is it, really?
@@ -233,7 +233,7 @@ The test file has played no part so far, which makes it a fair exam.
 3. **Double-check.** The script recounts the results from the individual verdicts and
    confirms they match the platform's totals before reporting.
 
-**Expect** (free trial, 2026-11-07, about 1 min):
+**Expect** (free trial, 2026-12-10, about 3 min):
 
 ```
 eval evl_…  blueprint ad-otr_…  (window 48, step 8, threshold 1.215; 15 abstained)
@@ -274,8 +274,7 @@ it. They are kept aside in `data/roles/labels/` for the next step.
 3. **Download** its output: an anomaly score and a normal-or-anomaly verdict for every
    2.4-hour window, one every 24 minutes of plant time.
 
-**Expect:** about a minute on the free trial (measured 2026-11-07, before the move to
-packages, deployments and sessions; not yet rerun). The script logs the package, the
+**Expect:** about 3 minutes on the free trial (measured 2026-12-10). The script logs the package, the
 batch deployment and the session as it creates them, and ends with
 `1 outputs in eval_out/delivery`. `sampling-rate variance` warnings in the run's log are
 expected: they come from the one-day gap between joined runs, where windows are skipped
@@ -302,7 +301,7 @@ alarms. Nothing runs on the platform. For each fault it reports:
 And for the normal windows, the **false-alarm rate:** how often it raised the alarm when
 nothing was wrong.
 
-**Expect** (free trial, 2026-11-07):
+**Expect** (free trial, 2026-12-10):
 
 ```
 ad-output-delivery.csv: 220 windows, 15 invalid  score median 1.073  p99 7.631  max 7.985

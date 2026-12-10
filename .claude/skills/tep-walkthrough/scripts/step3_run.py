@@ -34,7 +34,7 @@ from test import promote  # noqa: E402  (fit/test.py's promote: reuses an alread
 DIR = OUT / "step3"
 STATE = DIR / "state.json"
 TEST_RUNS = {"normal_run": "idv_00", "fault_run": "idv_01"}   # the first run of each kind in tep_test.csv
-FIRST_GUESS_MIN = 1          # one run on the free trial (0.8 min, 2026-11-07); replaced by the measured average
+FIRST_GUESS_MIN = 3          # one run on the free trial (2.8 min, 2026-12-10); replaced by the measured average
 lock = threading.Lock()
 
 
