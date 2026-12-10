@@ -14,8 +14,10 @@ configuration with embeddings on, promoted like any other (no copied
 document), ready to package and deploy for serving.
 
 The trial refits the detector, so it is a second artifact of the same
-configuration; its validation scores are printed next to the winner's. To confirm
-it answers the same, compare its scores with the delivery's.
+configuration. The script logs the refit trial's validation macro-F1, recall and
+precision; compare them by hand with the winning trial's, which Step 2 printed
+(and fit/out/optimize_<id>.json keeps). That checks the refit on the validation
+file only: no script in this repo runs the refit blueprint on the delivery file.
 
 Writes fit/out/app_blueprint_state.json (resume: an optimization already
 started is polled, a trial already promoted is reused).
