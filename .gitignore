@@ -13,8 +13,7 @@ __pycache__/
 # Working notes, not part of the example
 plan.md
 
-# The library batch outputs with embeddings (~0.6 GB), rebuilt by fit/library_embeddings.py;
-# the serving bridge's ids in flight; cleanup progress
+# Library embeddings, serving state and cleanup progress
 fit/out/library_embeddings/
 fit/out/app_serving_state.json
 fit/out/cleanup_state.json

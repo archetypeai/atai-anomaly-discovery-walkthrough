@@ -11,11 +11,11 @@ of the winning trial (window, step, k, metric, PCA, threshold, features)
 plus `output_embeddings: true`, on the same library and validation files, with
 one trial. Promoting that trial gives a blueprint that is the winning
 configuration with embeddings on, promoted like any other (no copied
-document), which the bridge and fit/library_embeddings.py package.
+document), ready to package and deploy for serving.
 
 The trial refits the detector, so it is a second artifact of the same
-configuration; its validation scores are printed next to the winner's, and
-fit/serve.py-style checks against the delivery are how to confirm it answers the same.
+configuration; its validation scores are printed next to the winner's. To confirm
+it answers the same, compare its scores with the delivery's.
 
 Writes fit/out/app_blueprint_state.json (resume: an optimization already
 started is polled, a trial already promoted is reused).
@@ -80,8 +80,7 @@ def main() -> int:
                               "values": {**winner["values"], "output_embeddings": True}}
         save_state(STATE, state)
         log(f"promoted {trial['id']} -> {bp['blueprint_key']} ({bp['id']})")
-    print(f"\napp-serving blueprint: {state['blueprint']['key']}; "
-          f"next: python3 fit/library_embeddings.py, then app-serving/")
+    print(f"\napp-serving blueprint: {state['blueprint']['key']}")
     return 0
 
 
