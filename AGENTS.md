@@ -13,11 +13,22 @@ an overview (Step 0), then three steps (data, build, run) with charts, pausing f
 
 - **Charts:** the scripts write SVG files to `walkthrough_out/`. Show them inline if you
   can; otherwise give the user the paths.
-- **Long runs:** Step 3 (`scripts/step3_run.py`) runs 2 batch sessions on the Archetype platform (about 3.5 minutes on the free trial)
-  and blocks until every run is done. If your commands time out sooner, start it in a terminal or in the
-  background and wait for `2/2 runs done` in its output before running
-  `scripts/step3_charts.py`. Rerunning it is safe: it resumes from
-  `walkthrough_out/step3/state.json`.
+- **Long runs:** each platform script blocks for about 3 minutes on the free trial, longer
+  than many command timeouts (often 2 minutes). Run them in the background or in a
+  terminal, and wait for the line that marks the end:
+
+  | Script | About | Done when it prints |
+  |---|---|---|
+  | `scripts/step2_optimize.py` (Step 2) | 3 min | `--- walkthrough_out/step2.md` |
+  | `scripts/step3_run.py` (Step 3) | 3.5 min | `2/2 runs done`; then run `scripts/step3_charts.py` |
+  | `fit/test.py` | 3 min | the `eval evl_…` results table |
+  | `fit/deliver.py` | 3 min | `1 outputs in eval_out/delivery` |
+
+  If a run is cut off anyway (a timeout, a dropped connection), rerun the same command.
+  Each script saves its platform ids before it waits, so a rerun goes back to checking the
+  same optimization, eval or sessions instead of starting new ones: Step 2 from
+  `fit/out/optimize_state.json`, Step 3 from `walkthrough_out/step3/state.json`, the test
+  from `fit/out/test_state.json` and the delivery from `fit/out/deliver_state.json`.
 
 ## Working in this repo
 

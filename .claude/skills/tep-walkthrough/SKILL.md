@@ -85,7 +85,8 @@ nothing added before or after:
 
 1. **Start.** Show the text from **Step 2 of 3: building the Anomaly Detection Agent** to
    the line ending "reads back the results.", and in the same turn run
-   `scripts/step2_optimize.py` (in the background if your environment allows).
+   `scripts/step2_optimize.py` in the background (it blocks for about 3 minutes, longer
+   than many command timeouts).
 2. **Link.** As soon as the script prints a `console:` line, show the one line
    "View live status in the console: <that link>", plain, as written. Skip it if the
    script has already finished by then (it reused a saved run, in seconds): the end
@@ -93,6 +94,12 @@ nothing added before or after:
 3. **End.** When the script finishes, show `walkthrough_out/step2.md` exactly: the
    script fills the talking points' end text in from this run (the winner's results in plain words, both settings' scores, the
    console link). Then wait for "next".
+
+If you can't run the script in the background, run it in the foreground with a timeout
+of at least 5 minutes, and skip the link message. If it is cut off anyway, run it again:
+`fit/optimize.py` saves the optimization id in `fit/out/optimize_state.json` before it
+waits, so the rerun goes back to checking the same optimization instead of starting a
+new one. Once the `console:` line has appeared, the id is saved.
 
 What the script does: it runs `fit/optimize.py --embeddings`, which creates the project
 `AD TEP quickstart` (or reuses it) with its own copy of the `ad` blueprint, uploads the
@@ -124,8 +131,10 @@ section, with nothing added before or after:
    (see Charts inline), then `walkthrough_out/step3.md` exactly: the script fills the talking
    points' end text in from this run. That ends the walkthrough.
 
-If you can't run the script in the background, run it in the foreground and skip the
-link and progress messages: the end text carries the link.
+If you can't run the script in the background, run it in the foreground with a timeout
+of at least 5 minutes, and skip the link and progress messages: the end text carries the
+link. If it is cut off anyway, run it again: it resumes from
+`walkthrough_out/step3/state.json` and checks on the same sessions.
 
 What the scripts do: `step3_run.py` promotes Step 2's winning trial to a blueprint
 (reusing it if already promoted; no evaluation), packages it, deploys the package as
