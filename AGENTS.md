@@ -13,7 +13,7 @@ an overview (Step 0), then three steps (data, build, run) with charts, pausing f
 
 - **Charts:** the scripts write SVG files to `walkthrough_out/`. Show them inline if you
   can; otherwise give the user the paths.
-- **Long runs:** each platform script blocks for about 3 minutes on the free trial, longer
+- **Long runs:** each platform script blocks for 3 to 5 minutes on the free trial, longer
   than many command timeouts (often 2 minutes). Run them in the background or in a
   terminal, and wait for the line that marks the end:
 
@@ -21,14 +21,16 @@ an overview (Step 0), then three steps (data, build, run) with charts, pausing f
   |---|---|---|
   | `scripts/step2_optimize.py` (Step 2) | 3 min | `--- walkthrough_out/step2.md` |
   | `scripts/step3_run.py` (Step 3) | 3.5 min | `2/2 runs done`; then run `scripts/step3_charts.py` |
-  | `fit/test.py` | 3 min | the `eval evl_…` results table |
+  | `fit/test.py` | 3 min | `platform: macro-F1` (not the earlier `eval evl_…: 1 test file(s)` line, which comes seconds after it starts) |
   | `fit/deliver.py` | 3 min | `1 outputs in eval_out/delivery` |
+  | `fit/app_blueprint.py` (optional, after the test) | ~5 min (not timed) | `app-serving blueprint:` |
 
   If a run is cut off anyway (a timeout, a dropped connection), rerun the same command.
   Each script saves its platform ids before it waits, so a rerun goes back to checking the
   same optimization, eval or sessions instead of starting new ones: Step 2 from
   `fit/out/optimize_state.json`, Step 3 from `walkthrough_out/step3/state.json`, the test
-  from `fit/out/test_state.json` and the delivery from `fit/out/deliver_state.json`.
+  from `fit/out/test_state.json`, the delivery from `fit/out/deliver_state.json` and
+  `fit/app_blueprint.py` from `fit/out/app_blueprint_state.json`.
 
 ## Working in this repo
 
